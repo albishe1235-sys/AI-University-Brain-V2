@@ -47,9 +47,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.write("مسار قاعدة البيانات:", os.path.abspath(DB_NAME))
-st.write("هل قاعدة البيانات موجودة:", os.path.exists(DB_NAME))
-
 
 # الاتصال بقاعدة بيانات SQLite
 @contextmanager
@@ -90,7 +87,7 @@ def initialize_database():
                 department TEXT,
                 stage TEXT,
                 subject TEXT,
-                doctor TEXT,
+            doctor TEXT,
                 content TEXT,
                 upload_date TEXT,
                 file_data BLOB,
