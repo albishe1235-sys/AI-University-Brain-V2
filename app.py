@@ -22,7 +22,6 @@ st.set_page_config(
 )
 
 DATABASE_URL = st.secrets["DATABASE_URL"]
-ADMIN_EMAIL = "ضع بريد الأدمن الحالي هنا"
 cookie_manager = stx.CookieManager(key="auth_cookie_manager")
 
 
@@ -372,7 +371,7 @@ def create_login_session(user_id):
         conn.execute(
             """
             INSERT INTO login_sessions (user_id, token_hash, expires_at, created_at)
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s)
             """,
             (user_id, token_hash, expires.isoformat(), now.isoformat()),
         )
