@@ -440,13 +440,18 @@ else:
     role_names = {"admin": "أدمن", "student": "طالب", "doctor": "دكتور"}
     st.write("نوع الحساب:", role_names.get(user["role"], "مستخدم"))
 
-    if st.button("تسجيل الخروج"):
-    try:
-        cookie_manager.delete("auth_token")
-    except KeyError:
-        pass
+        if st.button("تسجيل الخروج"):
+        try:
+            cookie_manager.delete("auth_token")
+        except KeyError:
+            pass
+
         with get_connection() as conn:
-            conn.execute("DELETE FROM login_sessions WHERE user_id = ?", (user["id"],))
+            conn.execute(
+                "DELETE FROM login_sessions WHERE user_id = ?",
+                (user["id"],)
+            )
+
         st.session_state.user = None
         st.rerun()
 
