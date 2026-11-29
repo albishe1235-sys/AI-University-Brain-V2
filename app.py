@@ -249,32 +249,42 @@ def search_lectures(question):
             """
         ).fetchall()
 
-    st.info(f"عدد المحاضرات الموجودة: {len(lectures)}")
-
     results = []
+    query = question.strip().lower()
 
     for lecture in lectures:
-        matches = search_text(question, lecture[3], top_k=1)
+        title = (lecture[0] or "").lower()
+        subject = (lecture[1] or "").lower()
 
-        if matches:
-            best_match = matches[0]
-
+        if query in title or query in subject:
             results.append({
                 "title": lecture[0],
                 "subject": lecture[1],
                 "doctor": lecture[2],
-                "content": best_match["text"],
-                "score": best_match["score"],
+                "content": lecture[3],
+                "score": 1.0,
+                "file_data": lecture[4],
+                "file_type": lecture[5],
+                "id": lecture[6],
+            })
+            continue
+
+        matches = search_text(question, lecture[3], top_k=1)
+
+        if matches:
+            results.append({
+                "title": lecture[0],
+                "subject": lecture[1],
+                "doctor": lecture[2],
+                "content": matches[0]["text"],
+                "score": matches[0]["score"],
                 "file_data": lecture[4],
                 "file_type": lecture[5],
                 "id": lecture[6],
             })
 
     results.sort(key=lambda item: item["score"], reverse=True)
-
     return results[:5]
-
-
 
 # إنشاء جلسة تسجيل الدخول
 def create_login_session(user_id):
