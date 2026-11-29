@@ -1,68 +1,32 @@
-from sentence_transformers import SentenceTransformer, util
-
-_model = None
+import re
 
 
-def get_model():
-    global _model
-
-    if _model is None:
-        _model = SentenceTransformer(
-            "paraphrase-multilingual-MiniLM-L12-v2"
-        )
-
-    return _model
-
-
-def split_text(text, chunk_size=500, overlap=80):
-    chunks = []
-    start = 0
-
-    while start < len(text):
-        end = start + chunk_size
-        chunk = text[start:end].strip()
-
-        if chunk:
-            chunks.append(chunk)
-
-        start += chunk_size - overlap
-
-    return chunks
+def split_sentences(text):
+    return re.split(r'(?<=[.!?])\s+', text.strip())
 
 
 def search_text(question, lecture_text, top_k=3):
-    model = get_model()
+    sentences = split_sentences(lecture_text)
 
-    chunks = split_text(lecture_text)
-
-    if not chunks:
-        return []
-
-    question_embedding = model.encode(
-        question,
-        convert_to_tensor=True
-    )
-
-    chunk_embeddings = model.encode(
-        chunks,
-        convert_to_tensor=True
-    )
-
-    scores = util.cos_sim(
-        question_embedding,
-        chunk_embeddings
-    )[0]
-
-    best_results = scores.argsort(
-        descending=True
-    )[:top_k]
+    question_words = set(re.findall(r'\b\w+\b', question.lower()))
 
     results = []
 
-    for index in best_results:
-        results.append({
-            "text": chunks[index],
-            "score": float(scores[index])
-        })
+    for sentence in sentences:
+        sentence_words = set(re.findall(r'\b\w+\b', sentence.lower()))
 
-    return results
+        if not sentence_words:
+            continue
+
+        common = question_words.intersection(sentence_words)
+        score = len(common) / len(question_words) if question_words else 0
+
+        if score >= 0.3:
+            results.append({
+                "text": sentence,
+                "score": score
+            })
+
+    results.sort(key=lambda item: item["score"], reverse=True)
+
+    return results[:top_k]
