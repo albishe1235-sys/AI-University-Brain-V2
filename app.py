@@ -276,7 +276,7 @@ for lecture in lectures:
                 "id": lecture[6],
             })
 
-    results.sort(key=lambda item: item["score"], reverse=True)
+        results.sort(key=lambda item: item["score"], reverse=True)
 
     return results[:5]
 
