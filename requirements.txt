@@ -5,3 +5,4 @@ python-pptx
 extra-streamlit-components
 psycopg2-binary
 sentence-transformers
+psycopg[binary]
