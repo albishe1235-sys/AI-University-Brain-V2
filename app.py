@@ -162,32 +162,6 @@ st.markdown(
 )
 # إنشاء الجداول وتجهيز الأعمدة المطلوبة
 def initialize_database():
-    
-
-        # إضافة أعمدة الملفات إذا كانت قاعدة البيانات قديمة
-        lecture_columns = {
-            row[1] for row in conn.execute("PRAGMA table_info(lectures)").fetchall()
-        }
-        if "file_data" not in lecture_columns:
-            conn.execute("ALTER TABLE lectures ADD COLUMN file_data BLOB")
-        if "file_type" not in lecture_columns:
-            conn.execute("ALTER TABLE lectures ADD COLUMN file_type TEXT")
-
-        # إضافة الأعمدة الأساسية للمستخدمين في حال كانت القاعدة قديمة
-        user_columns = {
-            row[1] for row in conn.execute("PRAGMA table_info(users)").fetchall()
-        }
-        if "username" not in user_columns:
-            conn.execute("ALTER TABLE users ADD COLUMN username TEXT")
-        if "email" not in user_columns:
-            conn.execute("ALTER TABLE users ADD COLUMN email TEXT")
-        if "password_hash" not in user_columns:
-            conn.execute("ALTER TABLE users ADD COLUMN password_hash TEXT")
-        if "salt" not in user_columns:
-            conn.execute("ALTER TABLE users ADD COLUMN salt TEXT")
-        if "role" not in user_columns:
-            conn.execute("ALTER TABLE users ADD COLUMN role TEXT DEFAULT 'student'")
-
 
 # تشفير كلمة المرور
 def hash_password(password, salt):
