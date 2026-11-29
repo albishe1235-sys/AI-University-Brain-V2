@@ -160,12 +160,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-
-
-# الاتصال بقاعدة بيانات SQLite
-
-
-
 # إنشاء الجداول وتجهيز الأعمدة المطلوبة
 def initialize_database():
     with get_connection() as conn:
@@ -252,7 +246,7 @@ def register_user(username, email, password, role="student"):
             conn.execute(
                 """
                 INSERT INTO users (username, email, password_hash, salt, role)
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s)
                 """,
                 (username, email, password_hash, salt, role),
             )
