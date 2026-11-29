@@ -1,32 +1,20 @@
 import re
 
 
-def split_sentences(text):
-    return re.split(r'(?<=[.!?])\s+', text.strip())
+def search_text(question, lecture_text, top_k=1):
+    text = lecture_text.replace("\r", "")
+    lines = [line.strip() for line in text.split("\n") if line.strip()]
 
-
-def search_text(question, lecture_text, top_k=3):
-    sentences = split_sentences(lecture_text)
-
-    question_words = set(re.findall(r'\b\w+\b', question.lower()))
-
+    question_words = set(re.findall(r'\w+', question.lower()))
     results = []
 
-    for sentence in sentences:
-        sentence_words = set(re.findall(r'\b\w+\b', sentence.lower()))
-
-        if not sentence_words:
-            continue
-
-        common = question_words.intersection(sentence_words)
-        score = len(common) / len(question_words) if question_words else 0
-
-        if score >= 0.3:
+    for i, line in enumerate(lines):
+        words = set(re.findall(r'\w+', line.lower()))
+        if question_words and len(question_words & words) / len(question_words) >= 0.5:
+            block = lines[i:i+6]
             results.append({
-                "text": sentence,
-                "score": score
+                "text": "\n".join(block),
+                "score": 1.0
             })
-
-    results.sort(key=lambda item: item["score"], reverse=True)
 
     return results[:top_k]
