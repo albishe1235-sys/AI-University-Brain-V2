@@ -499,44 +499,22 @@ else:
     st.subheader("🔎 البحث الذكي في المحاضرات")
     question = st.text_input("اكتب سؤالك عن محتوى المحاضرات")
 
-    if st.button("بحث"):
-       st.info("تم الضغط على زر البحث")
+        if st.button("بحث"):
+        st.info("تم الضغط على زر البحث")
+
         if question.strip():
             try:
                 results = search_lectures(question.strip())
 
                 if results:
-                    mime_types = {
-                        "pdf": "application/pdf",
-                        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        "txt": "text/plain",
-                        "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                        "csv": "text/csv",
-                    }
-
                     for result in results:
                         with st.expander(result["title"]):
                             st.write("المادة:", result["subject"])
                             st.write("الدكتور:", result["doctor"])
                             st.write("درجة التشابه:", round(result["score"], 3))
-                            st.write("المقطع المرتبط بسؤالك:")
                             st.write(result["content"])
-
-                            if result["file_data"]:
-                                extension = result["file_type"] or "bin"
-                                st.download_button(
-                                    label="📥 تحميل المحاضرة الأصلية",
-                                    data=result["file_data"],
-                                    file_name=result["title"],
-                                    mime=mime_types.get(
-                                        extension,
-                                        "application/octet-stream"
-                                    ),
-                                    key=f"download_{result['id']}",
-                                )
                 else:
-                    st.warning("لم يتم العثور على مقاطع مرتبطة بالسؤال")
-
+                    st.warning("لم يتم العثور على نتائج")
             except Exception as error:
                 st.error(f"حدث خطأ أثناء البحث: {error}")
         else:
