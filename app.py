@@ -499,7 +499,7 @@ else:
     st.subheader("🔎 البحث الذكي في المحاضرات")
     question = st.text_input("اكتب سؤالك عن محتوى المحاضرات")
 
-        if st.button("بحث"):
+     if st.button("بحث"):
         st.info("تم الضغط على زر البحث")
 
         if question.strip():
