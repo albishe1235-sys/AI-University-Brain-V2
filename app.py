@@ -163,18 +163,7 @@ st.markdown(
 
 
 # الاتصال بقاعدة بيانات SQLite
-@contextmanager
-def get_connection():
-    conn = sqlite3.connect(DB_NAME, timeout=30)
-    try:
-        conn.execute("PRAGMA foreign_keys = ON")
-        yield conn
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
+
 
 
 # إنشاء الجداول وتجهيز الأعمدة المطلوبة
@@ -263,7 +252,7 @@ def register_user(username, email, password, role="student"):
             conn.execute(
                 """
                 INSERT INTO users (username, email, password_hash, salt, role)
-                VALUES (%s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s)
                 """,
                 (username, email, password_hash, salt, role),
             )
