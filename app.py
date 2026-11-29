@@ -481,12 +481,6 @@ else:
         else:
             st.warning("اكتب سؤالك أولاً")
 
-                            )
-            else:
-                st.warning("لم يتم العثور على نتائج")
-        else:
-            st.warning("اكتب كلمة للبحث أولاً")
-
     # رفع المحاضرات للدكتور
     if user["role"] == "doctor":
         st.divider()
