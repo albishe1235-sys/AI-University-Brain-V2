@@ -463,8 +463,7 @@ else:
         col2.metric("عدد المحاضرات", lectures_count)
                 st.divider()
         st.subheader("👥 إدارة صلاحيات المستخدمين")
-
-        if managed_users:
+            if managed_users:
             selected_user = st.selectbox(
                 "اختر المستخدم",
                 managed_users,
