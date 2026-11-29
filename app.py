@@ -557,7 +557,7 @@ else:
                                     key=f"download_{result['id']}"
                                 )
                     else:
-                       st.warning("لم يتم العثور على نتائج")رفع المحاضرات للدكتور
+                       st.warning("لم يتم العثور على نتائج")
     if user["role"] == "doctor":
         st.divider()
         st.subheader("📤 رفع محاضرة")
