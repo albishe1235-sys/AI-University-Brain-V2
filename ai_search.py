@@ -1,20 +1,33 @@
 import re
 
 
-def search_text(question, lecture_text, top_k=1):
-    text = lecture_text.replace("\r", "")
-    lines = [line.strip() for line in text.split("\n") if line.strip()]
+def normalize(text):
+    text = text.lower()
+    text = re.sub(r'[^a-z0-9\s]', ' ', text)
+    return set(text.split())
 
-    question_words = set(re.findall(r'\w+', question.lower()))
+
+def search_text(question, lecture_text, top_k=1):
+    lines = lecture_text.splitlines()
+    question_words = normalize(question)
+
     results = []
 
     for i, line in enumerate(lines):
-        words = set(re.findall(r'\w+', line.lower()))
-        if question_words and len(question_words & words) / len(question_words) >= 0.5:
-            block = lines[i:i+6]
+        line_words = normalize(line)
+
+        if not question_words:
+            continue
+
+        score = len(question_words & line_words) / len(question_words)
+
+        if score >= 0.4:
+            block = "\n".join(lines[i:i+12]).strip()
+
             results.append({
-                "text": "\n".join(block),
-                "score": 1.0
+                "text": block,
+                "score": score
             })
 
+    results.sort(key=lambda x: x["score"], reverse=True)
     return results[:top_k]
