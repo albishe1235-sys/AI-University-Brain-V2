@@ -1,8 +1,8 @@
 import streamlit as st
 import extra_streamlit_components as stx
-import sqlite3
+import psycopg2
 import hashlib
-import secrets
+import secrets 
 import os
 import csv
 from contextlib import contextmanager
@@ -21,7 +21,122 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-DB_NAME = "university.db"
+DATABASE_URL = st.secrets["DATABASE_URL"]
+ADMIN_EMAIL = "ضع بريد الأدمن الحالي هنا"
+cookie_manager = stx.CookieManager(key="auth_cookie_manager")
+
+
+class DatabaseConnection:
+    def __init__(self, connection):
+        self.connection = connection
+        self.cursor = connection.cursor()
+
+    def execute(self, query, params=()):
+        query = query.replace("?", "%s")
+        self.cursor.execute(query, params)
+        return self.cursor
+
+    def commit(self):
+        self.connection.commit()
+
+    def rollback(self):
+        self.connection.rollback()
+
+    def close(self):
+        self.cursor.close()
+        self.connection.close()
+
+
+@contextmanager
+def get_connection():
+    raw_conn = psycopg2.connect(DATABASE_URL)
+    conn = DatabaseConnection(raw_conn)
+
+    try:
+        yield conn
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
+def initialize_database():
+    with get_connection() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                id BIGSERIAL PRIMARY KEY,
+                username TEXT NOT NULL,
+                email TEXT NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                salt TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'student'
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS lectures (
+                id BIGSERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                university TEXT,
+                department TEXT,
+                stage TEXT,
+                subject TEXT,
+                doctor TEXT,
+                content TEXT,
+                upload_date TEXT,
+                file_data BYTEA,
+                file_type TEXT
+            )
+        """)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS login_sessions (
+                id BIGSERIAL PRIMARY KEY,
+                user_id BIGINT NOT NULL,
+                token_hash TEXT NOT NULL UNIQUE,
+                expires_at TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id)
+                REFERENCES users(id) ON DELETE CASCADE
+            )
+        """)
+
+        conn.execute("""
+            ALTER TABLE lectures
+            ADD COLUMN IF NOT EXISTS file_data BYTEA
+        """)
+
+        conn.execute("""
+            ALTER TABLE lectures
+            ADD COLUMN IF NOT EXISTS file_type TEXT
+        """)
+
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS username TEXT
+        """)
+
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS email TEXT
+        """)
+
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS password_hash TEXT
+        """)
+
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS salt TEXT
+        """)
+
+        conn.execute("""
+            ALTER TABLE users
+            ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'student'
+        """)
 ADMIN_EMAIL = "b6927572@gmail.com"
 cookie_manager = stx.CookieManager(key="auth_cookie_manager")
 
@@ -155,7 +270,7 @@ def register_user(username, email, password, role="student"):
                 (username, email, password_hash, salt, role),
             )
         return True
-    except sqlite3.IntegrityError:
+      except psycopg2.IntegrityError:
         return False
 
 
@@ -165,7 +280,7 @@ def login_user(email, password):
         user = conn.execute(
             """
             SELECT id, username, email, password_hash, salt, role
-            FROM users WHERE email = ?
+            FROM users WHERE email = %s
             """,
             (email,),
         ).fetchone()
@@ -258,7 +373,7 @@ def create_login_session(user_id):
         conn.execute(
             """
             INSERT INTO login_sessions (user_id, token_hash, expires_at, created_at)
-            VALUES (?, ?, ?, ?)
+            VALUES (%s, %s, %s, %s, %s)
             """,
             (user_id, token_hash, expires.isoformat(), now.isoformat()),
         )
