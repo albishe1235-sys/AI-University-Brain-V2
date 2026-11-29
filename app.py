@@ -339,7 +339,7 @@ def search_lectures(question):
     return results
 
         # البحث باسم المحاضرة أو المادة
-            if query in title or query in subject:
+        if query in title or query in subject:
             result_data["score"] = 1.0
             results.append(result_data)
             continue
