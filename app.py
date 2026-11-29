@@ -440,7 +440,7 @@ else:
     role_names = {"admin": "أدمن", "student": "طالب", "doctor": "دكتور"}
     st.write("نوع الحساب:", role_names.get(user["role"], "مستخدم"))
 
-        if st.button("تسجيل الخروج"):
+    if st.button("تسجيل الخروج"):
         try:
             cookie_manager.delete("auth_token")
         except KeyError:
