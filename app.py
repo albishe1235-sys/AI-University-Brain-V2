@@ -254,7 +254,7 @@ def search_lectures(question):
     results = []
 
     for lecture in lectures:
-        matches = search_text(question, lecture[3], top_k=3)
+        matches = search_text(question, lecture[3], top_k=1)
 
         if matches:
             best_match = matches[0]
