@@ -138,7 +138,6 @@ def initialize_database():
             ADD COLUMN IF NOT EXISTS role TEXT DEFAULT 'student'
         """)
 ADMIN_EMAIL = "b6927572@gmail.com"
-cookie_manager = stx.CookieManager(key="auth_cookie_manager")
 
 st.markdown(
     """
