@@ -434,53 +434,53 @@ else:
         col1, col2 = st.columns(2)
         col1.metric("عدد المستخدمين", users_count)
         col2.metric("عدد المحاضرات", lectures_count)
-        st.divider()
-        st.subheader("👨‍🏫 إدارة صلاحيات الدكاترة")
-        if students:
-            selected_student = st.selectbox(
-                "اختر الطالب لمنحه صلاحية دكتور",
-                students,
-                format_func=lambda row: f"{row[1]} - {row[2]}",
-            )
-            if st.button("منح صلاحية دكتور"):
-                with get_connection() as conn:
-                    conn.execute(
-                        "UPDATE users SET role = 'doctor' WHERE id = ?",
-                        (selected_student[0],),
-                    )
-                st.success(f"تم منح {selected_student[1]} صلاحية دكتور")
-                st.rerun()
-        else:
-            st.info("لا يوجد طلاب حالياً")
-
+        
     st.divider()
-    st.subheader("🔎 البحث في المحاضرات")
-    question = st.text_input("اكتب كلمة أو سؤالاً للبحث")
+    st.subheader("🔎 البحث الذكي في المحاضرات")
+    question = st.text_input("اكتب سؤالك عن محتوى المحاضرات")
+
     if st.button("بحث"):
         if question.strip():
-            results = search_lectures(question.strip())
-            if results:
-                mime_types = {
-                    "pdf": "application/pdf",
-                    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                    "txt": "text/plain",
-                    "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-                    "csv": "text/csv",
-                }
-                for result in results:
-                    with st.expander(result[0]):
-                        st.write("المادة:", result[1])
-                        st.write("الدكتور:", result[2])
-                        st.write("محتوى المحاضرة:")
-                        st.write(result[3])
-                        if result[4]:
-                            extension = result[5] or "bin"
-                            st.download_button(
-                                label="📥 تحميل المحاضرة الأصلية",
-                                data=result[4],
-                                file_name=result[0],
-                                mime=mime_types.get(extension, "application/octet-stream"),
-                                key=f"download_{result[6]}",
+            try:
+                results = search_lectures(question.strip())
+
+                if results:
+                    mime_types = {
+                        "pdf": "application/pdf",
+                        "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        "txt": "text/plain",
+                        "pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                        "csv": "text/csv",
+                    }
+
+                    for result in results:
+                        with st.expander(result["title"]):
+                            st.write("المادة:", result["subject"])
+                            st.write("الدكتور:", result["doctor"])
+                            st.write("درجة التشابه:", round(result["score"], 3))
+                            st.write("المقطع المرتبط بسؤالك:")
+                            st.write(result["content"])
+
+                            if result["file_data"]:
+                                extension = result["file_type"] or "bin"
+                                st.download_button(
+                                    label="📥 تحميل المحاضرة الأصلية",
+                                    data=result["file_data"],
+                                    file_name=result["title"],
+                                    mime=mime_types.get(
+                                        extension,
+                                        "application/octet-stream"
+                                    ),
+                                    key=f"download_{result['id']}",
+                                )
+                else:
+                    st.warning("لم يتم العثور على مقاطع مرتبطة بالسؤال")
+
+            except Exception as error:
+                st.error(f"حدث خطأ أثناء البحث: {error}")
+        else:
+            st.warning("اكتب سؤالك أولاً")
+
                             )
             else:
                 st.warning("لم يتم العثور على نتائج")
