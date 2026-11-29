@@ -512,32 +512,36 @@ else:
 
     question = st.text_input("اكتب سؤالك عن محتوى المحاضرات")
 
-    if st.button("بحث"):
-        st.info("تم الضغط على زر البحث")
+                    if st.button("بحث"):
+                    st.info("تم الضغط على زر البحث")
 
-        if question.strip():
-            try:
-                results = search_lectures(question.strip())
+                    if question.strip():
+                        try:
+                            results = search_lectures(question.strip())
 
-                if results:
-                                        for result in results:
-                        with st.expander(result["title"]):
-                            st.write("المادة:", result["subject"])
-                            st.write("الدكتور:", result["doctor"])
-                            st.write("درجة التشابه:", round(result["score"], 3))
-                            st.write(result["content"])
+                            if results:
+                                for result in results:
+                                    with st.expander(result["title"]):
+                                        st.write("المادة:", result["subject"])
+                                        st.write("الدكتور:", result["doctor"])
+                                        st.write("درجة التشابه:", round(result["score"], 3))
+                                        st.write(result["content"])
 
-                            if result["file_data"]:
-                                st.download_button(
-                                    "📥 تنزيل المحاضرة",
-                                    data=result["file_data"],
-                                    file_name=result["title"],
-                                    mime="application/octet-stream",
-                                    key=f"download_{result['id']}"
-                                )
-                else:
-                    st.warning("لم يتم العثور على نتائج")
-                    for result in results:
+                                        if result["file_data"]:
+                                            st.download_button(
+                                                "📥 تنزيل المحاضرة",
+                                                data=result["file_data"],
+                                                file_name=result["title"],
+                                                mime="application/octet-stream",
+                                                key=f"download_{result['id']}"
+                                            )
+                            else:
+                                st.warning("لم يتم العثور على نتائج")
+
+                        except Exception as error:
+                            st.error(f"حدث خطأ أثناء البحث: {error}")
+                    else:
+                        st.warning("اكتب سؤالك أولاً")
                         with st.expander(result["title"]):
                             st.write("المادة:", result["subject"])
                             st.write("الدكتور:", result["doctor"])
