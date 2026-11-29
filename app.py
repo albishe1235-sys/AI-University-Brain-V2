@@ -556,7 +556,7 @@ else:
                                     mime="application/octet-stream",
                                     key=f"download_{result['id']}"
                                 )
-                else:
+                 else:
                     st.warning("لم يتم العثور على نتائج")رفع المحاضرات للدكتور
     if user["role"] == "doctor":
         st.divider()
