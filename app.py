@@ -293,7 +293,6 @@ def extract_text(uploaded_file):
 
     return ""
 
-
 # البحث في المحاضرات
 def search_lectures(question):
     with get_connection() as conn:
@@ -337,9 +336,7 @@ def search_lectures(question):
             results.append(result_data)
 
     results.sort(key=lambda item: item["score"], reverse=True)
-
     return results
-
 
         # البحث باسم المحاضرة أو المادة
         if query in title or query in subject:
