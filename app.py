@@ -11,6 +11,7 @@ from io import BytesIO, StringIO
 from pypdf import PdfReader
 from docx import Document
 from pptx import Presentation
+from ai_search import search_text
 
 # إعدادات المنصة
 st.set_page_config(
@@ -210,17 +211,41 @@ def extract_text(uploaded_file):
     return ""
 
 
+
 # البحث في المحاضرات
 def search_lectures(question):
     with get_connection() as conn:
-        return conn.execute(
+        lectures = conn.execute(
             """
             SELECT title, subject, doctor, content, file_data, file_type, id
             FROM lectures
-            WHERE content LIKE ? OR title LIKE ? OR subject LIKE ?
-            """,
-            (f"%{question}%", f"%{question}%", f"%{question}%"),
+            WHERE content IS NOT NULL AND content != ''
+            """
         ).fetchall()
+
+    results = []
+
+    for lecture in lectures:
+        matches = search_text(question, lecture[3], top_k=3)
+
+        if matches:
+            best_match = matches[0]
+
+            results.append({
+                "title": lecture[0],
+                "subject": lecture[1],
+                "doctor": lecture[2],
+                "content": best_match["text"],
+                "score": best_match["score"],
+                "file_data": lecture[4],
+                "file_type": lecture[5],
+                "id": lecture[6],
+            })
+
+    results.sort(key=lambda item: item["score"], reverse=True)
+
+    return results[:5]
+
 
 
 # إنشاء جلسة تسجيل الدخول
