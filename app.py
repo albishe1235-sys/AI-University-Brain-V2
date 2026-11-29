@@ -324,6 +324,23 @@ def search_lectures(question):
             "id": lecture[6],
         }
 
+        if query in title or query in subject:
+            result_data["score"] = 1.0
+            results.append(result_data)
+            continue
+
+        matches = search_text(question, content, top_k=1)
+
+        if matches:
+            result_data["content"] = matches[0]["text"]
+            result_data["score"] = matches[0]["score"]
+            results.append(result_data)
+
+    results.sort(key=lambda item: item["score"], reverse=True)
+
+    return results
+
+
         # البحث باسم المحاضرة أو المادة
         if query in title or query in subject:
             result_data["score"] = 1.0
