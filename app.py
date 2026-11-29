@@ -160,8 +160,6 @@ st.markdown(
     """,
     unsafe_allow_html=True,
 )
-# إنشاء الجداول وتجهيز الأعمدة المطلوبة
-def initialize_database():
 
 # تشفير كلمة المرور
 def hash_password(password, salt):
