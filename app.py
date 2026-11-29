@@ -265,12 +265,12 @@ def register_user(username, email, password, role="student"):
             conn.execute(
                 """
                 INSERT INTO users (username, email, password_hash, salt, role)
-                VALUES (?, ?, ?, ?, ?)
+                VALUES (%s, %s, %s, %s, %s)
                 """,
                 (username, email, password_hash, salt, role),
             )
         return True
-      except psycopg2.IntegrityError:
+    except psycopg2.IntegrityError:
         return False
 
 
