@@ -454,7 +454,7 @@ else:
         with get_connection() as conn:
             users_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
             lectures_count = conn.execute("SELECT COUNT(*) FROM lectures").fetchone()[0]
-                                    managed_users = conn.execute(
+               managed_users = conn.execute(
                 "SELECT id, username, email, role FROM users WHERE role IN ('student', 'doctor') ORDER BY id"
             ).fetchall()
 
