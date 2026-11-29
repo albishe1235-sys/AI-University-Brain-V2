@@ -454,13 +454,39 @@ else:
         with get_connection() as conn:
             users_count = conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]
             lectures_count = conn.execute("SELECT COUNT(*) FROM lectures").fetchone()[0]
-            students = conn.execute(
-                "SELECT id, username, email FROM users WHERE role = 'student'"
+                        managed_users = conn.execute(
+                "SELECT id, username, email, role FROM users WHERE role IN ('student', 'doctor') ORDER BY id"
             ).fetchall()
 
         col1, col2 = st.columns(2)
         col1.metric("عدد المستخدمين", users_count)
         col2.metric("عدد المحاضرات", lectures_count)
+                st.divider()
+        st.subheader("👥 إدارة صلاحيات المستخدمين")
+
+        if managed_users:
+            selected_user = st.selectbox(
+                "اختر المستخدم",
+                managed_users,
+                format_func=lambda row: f"{row[1]} - {row[2]} ({'طالب' if row[3] == 'student' else 'دكتور'})",
+            )
+
+            new_role = st.selectbox(
+                "الصلاحية الجديدة",
+                ["student", "doctor"],
+                format_func=lambda role: "طالب" if role == "student" else "دكتور",
+            )
+
+            if st.button("حفظ تغيير الصلاحية"):
+                with get_connection() as conn:
+                    conn.execute(
+                        "UPDATE users SET role = ? WHERE id = ?",
+                        (new_role, selected_user[0]),
+                    )
+                st.success("تم تغيير الصلاحية بنجاح")
+                st.rerun()
+        else:
+            st.info("لا يوجد مستخدمون لإدارة صلاحياتهم")
         
     st.divider()
     st.subheader("🔎 البحث الذكي في المحاضرات")
