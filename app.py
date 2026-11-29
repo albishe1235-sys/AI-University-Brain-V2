@@ -518,7 +518,7 @@ else:
                     if question.strip():
                         try:
                             results = search_lectures(question.strip())
-
+                     
                             if results:
                                 for result in results:
                                     with st.expander(result["title"]):
@@ -526,7 +526,7 @@ else:
                                         st.write("الدكتور:", result["doctor"])
                                         st.write("درجة التشابه:", round(result["score"], 3))
                                         st.write(result["content"])
-
+                     
                                         if result["file_data"]:
                                             st.download_button(
                                                 "📥 تنزيل المحاضرة",
@@ -548,7 +548,7 @@ else:
                             st.write("درجة التشابه:", round(result["score"], 3))
                             st.write(result["content"])
 
-                            if result["file_data"]:
+                    if result["file_data"]:
                                 st.download_button(
                                     "📥 تنزيل المحاضرة",
                                     data=result["file_data"],
@@ -556,7 +556,7 @@ else:
                                     mime="application/octet-stream",
                                     key=f"download_{result['id']}"
                                 )
-                 else:
+                    else:
                     st.warning("لم يتم العثور على نتائج")رفع المحاضرات للدكتور
     if user["role"] == "doctor":
         st.divider()
