@@ -238,24 +238,18 @@ def extract_text(uploaded_file):
     return ""
 
 
-
 # البحث في المحاضرات
 def search_lectures(question):
     with get_connection() as conn:
         lectures = conn.execute(
-    """
-    SELECT title, subject, doctor, content, file_data, file_type, id
-    FROM lectures
-    """
-).fetchall()
+            """
+            SELECT title, subject, doctor, content, file_data, file_type, id
+            FROM lectures
+            WHERE content IS NOT NULL AND content != ''
+            """
+        ).fetchall()
 
-st.info(f"عدد المحاضرات الموجودة بقاعدة البيانات: {len(lectures)}")
-
-for lecture in lectures:
-    st.write(
-        f"المحاضرة: {lecture[0]} | "
-        f"طول المحتوى: {len(lecture[3] or '')}"
-    )
+    st.info(f"عدد المحاضرات الموجودة: {len(lectures)}")
 
     results = []
 
@@ -276,7 +270,7 @@ for lecture in lectures:
                 "id": lecture[6],
             })
 
-        results.sort(key=lambda item: item["score"], reverse=True)
+    results.sort(key=lambda item: item["score"], reverse=True)
 
     return results[:5]
 
